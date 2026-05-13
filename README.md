@@ -9,6 +9,8 @@ Projekt zrealizowany w ramach laboratorium z przedmiotu Platformy Programistyczn
 
 ## 🏗 Struktura Projektu i Kluczowe Klasy
 
+<img width="352" height="875" alt="image" src="https://github.com/user-attachments/assets/49378491-6da2-4983-99c8-7937b1ccd5f7" />
+
 
 ### Moduł pogodowy (`Weather.razor`)
 * **`OnInitializedAsync`**: Metoda cyklu życia komponentu – generuje wstępne dane i zlicza ilość ciepłych dni przy użyciu LINQ.
