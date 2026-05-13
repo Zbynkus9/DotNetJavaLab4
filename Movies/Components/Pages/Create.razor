@@ -1,0 +1,115 @@
+﻿@page "/Create"
+@using Microsoft.EntityFrameworkCore
+@using Movies
+@using Movies.Data
+@using Microsoft.AspNetCore.Authorization
+@inject ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Create Movie</PageTitle>
+
+<h1>Dodaj nowy film</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Movie" OnValidSubmit="AddMovie" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+            
+            <div class="mb-3">
+                <label for="title" class="form-label">Tytuł:</label>
+                <InputText id="title" @bind-Value="Movie.Title" class="form-control" />
+                <ValidationMessage For="() => Movie.Title" class="text-danger" />
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">Opis:</label>
+                <InputTextArea id="description" @bind-Value="Movie.Description" class="form-control" />
+                <ValidationMessage For="() => Movie.Description" class="text-danger" />
+            </div>
+            
+            <div class="mb-3">
+                <label for="releasedate" class="form-label">Data premiery:</label>
+                <InputDate id="releasedate" @bind-Value="Movie.ReleaseDate" class="form-control" />
+                <ValidationMessage For="() => Movie.ReleaseDate" class="text-danger" />
+            </div>
+            
+            <div class="mb-3">
+                <label for="imageurl" class="form-label">URL plakatu:</label>
+                <InputText id="imageurl" @bind-Value="Movie.ImageUrl" class="form-control" placeholder="https://..." />
+                <ValidationMessage For="() => Movie.ImageUrl" class="text-danger" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Zapisz</button>
+            <button type="button" class="btn btn-warning ms-2" @onclick="LoadSampleData">Załaduj dane testowe (Szybki start)</button>
+        </EditForm>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="/Index">Powrót do listy</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Movie Movie { get; set; } = new();
+
+    // Standardowe dodawanie pojedynczego filmu z formularza
+    private async Task AddMovie()
+    {
+        // Domyślne wartości dla nowego filmu
+        Movie.Rate = 0;
+        Movie.RatingCount = 0;
+
+        DB.Movies.Add(Movie);
+        await DB.SaveChangesAsync();
+        NavigationManager.NavigateTo("/movies");
+    }
+
+    // Automatyczny generator danych przykładowych
+    private async Task LoadSampleData()
+    {
+        var sampleMovies = new List<Movie>
+        {
+            new() {
+                Title = "Incepcja",
+                Description = "Złodziej, który wykrada sekrety z podświadomości podczas snu, otrzymuje zadanie zaszczepienia idei w umyśle celu.",
+                ReleaseDate = new DateTime(2010, 7, 16),
+                Rate = 4.8f,
+                RatingCount = 10,
+                ImageUrl = "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_FMjpg_UX1000_.jpg"
+            },
+            new() {
+                Title = "Interstellar",
+                Description = "Grupa badaczy podróżuje przez tunel czasoprzestrzenny w kosmosie w poszukiwaniu nowego domu dla ludzkości.",
+                ReleaseDate = new DateTime(2014, 11, 7),
+                Rate = 4.7f,
+                RatingCount = 15,
+                ImageUrl = "https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg"
+            },
+            new() {
+                Title = "Matrix",
+                Description = "Haker komputerowy dowiaduje się od tajemniczych rebeliantów o prawdziwej naturze swojej rzeczywistości.",
+                ReleaseDate = new DateTime(1999, 3, 31),
+                Rate = 4.6f,
+                RatingCount = 22,
+                ImageUrl = "https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX1000_.jpg"
+            }
+        };
+
+        // Dodanie tylko tych filmów, których jeszcze nie ma w bazie (po tytule)
+        foreach (var m in sampleMovies)
+        {
+            if (!await DB.Movies.AnyAsync(x => x.Title == m.Title))
+            {
+                DB.Movies.Add(m);
+            }
+        }
+
+        await DB.SaveChangesAsync();
+        NavigationManager.NavigateTo("/Index");
+    }
+}

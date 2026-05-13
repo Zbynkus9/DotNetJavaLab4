@@ -1,0 +1,88 @@
+﻿@page "/Details"
+@using Microsoft.EntityFrameworkCore
+@using Movies
+@using Movies.Data
+@using Microsoft.AspNetCore.Authorization
+@inject ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h4>Movie</h4>
+    <hr />
+    @if (movie is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@movie.Title</dd>
+            
+            <dt class="col-sm-2">Description</dt>
+            <dd class="col-sm-10">@movie.Description</dd>
+            
+            <dt class="col-sm-2">ReleaseDate</dt>
+            <dd class="col-sm-10">@movie.ReleaseDate?.ToShortDateString()</dd>
+            
+            <dt class="col-sm-2">Rate</dt>
+            <dd class="col-sm-10">@(movie.Rate?.ToString("0.0") ?? "Brak") (Głosów: @movie.RatingCount)</dd>
+
+            <dt class="col-sm-2">Image</dt>
+            <dd class="col-sm-10">
+                @if (!string.IsNullOrEmpty(movie.ImageUrl))
+                {
+                    <img src="@movie.ImageUrl" alt="Plakat" style="max-width: 200px;" />
+                }
+            </dd>
+        </dl>
+        
+        <div class="mt-3 p-3 border">
+            <h5>Oceń film</h5>
+            <input type="number" min="1" max="5" class="form-control mb-2" style="width: 100px;" @bind="newRate" />
+            <button class="btn btn-success" @onclick="AddRate">Dodaj ocenę</button>
+        </div>
+        
+        <div class="mt-3">
+            <a href="@($"/Edit?id={movie.Id}")">Edit</a> |
+            <a href="/Index">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Movie? movie;
+    private int newRate = 5;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        movie = await DB.Movies.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (movie is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task AddRate()
+    {
+        if (movie != null && newRate >= 1 && newRate <= 5)
+        {
+            float currentTotal = (movie.Rate ?? 0) * movie.RatingCount;
+            movie.RatingCount++;
+            movie.Rate = (currentTotal + newRate) / movie.RatingCount;
+
+            DB.Attach(movie).State = EntityState.Modified;
+            await DB.SaveChangesAsync();
+        }
+    }
+}

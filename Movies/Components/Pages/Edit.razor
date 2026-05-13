@@ -1,0 +1,80 @@
+﻿@page "/Edit"
+@using Microsoft.EntityFrameworkCore
+@using Movies
+@using Movies.Data
+@using Microsoft.AspNetCore.Authorization
+@inject ApplicationDbContext DB
+@inject NavigationManager NavigationManager
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Edit Movie</PageTitle>
+
+<h1>Edytuj film</h1>
+<hr />
+
+@if (Movie is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Movie" OnValidSubmit="UpdateMovie" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+                
+                <input type="hidden" @bind="Movie.Id" />
+                <input type="hidden" @bind="Movie.Rate" />
+                <input type="hidden" @bind="Movie.RatingCount" />
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Tytuł:</label>
+                    <InputText id="title" @bind-Value="Movie.Title" class="form-control" />
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Opis:</label>
+                    <InputTextArea id="description" @bind-Value="Movie.Description" class="form-control" />
+                </div>
+                
+                <div class="mb-3">
+                    <label for="releasedate" class="form-label">Data premiery:</label>
+                    <InputDate id="releasedate" @bind-Value="Movie.ReleaseDate" class="form-control" />
+                </div>
+                
+                <div class="mb-3">
+                    <label for="imageurl" class="form-label">URL plakatu:</label>
+                    <InputText id="imageurl" @bind-Value="Movie.ImageUrl" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Zapisz</button>
+            </EditForm>
+        </div>
+    </div>
+    <div class="mt-3">
+        <a href="/Index">Powrót do listy</a>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Movie? Movie { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Movie ??= await DB.Movies.FirstOrDefaultAsync(m => m.Id == Id);
+        if (Movie is null) NavigationManager.NavigateTo("notfound");
+    }
+
+    private async Task UpdateMovie()
+    {
+        DB.Attach(Movie!).State = EntityState.Modified;
+        await DB.SaveChangesAsync();
+        NavigationManager.NavigateTo("/Index");
+    }
+}

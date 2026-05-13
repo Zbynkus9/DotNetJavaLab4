@@ -1,0 +1,84 @@
+﻿@page "/Index"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Authorization
+@using Movies
+@using Movies.Data
+@inject ApplicationDbContext DB
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Index</PageTitle>
+
+<h1>Filmy</h1>
+
+<p>
+    <a href="Create">Create New</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <button class="btn btn-link" @onclick='() => Sort("Title")'>Title</button>
+            </th>
+            <th>
+                <button class="btn btn-link" @onclick='() => Sort("Date")'>Release Date</button>
+            </th>
+            <th>Rate</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (movies != null)
+        {
+            @foreach (var movie in movies)
+            {
+                <tr>
+                    <td>@movie.Title</td>
+                    <td>@movie.ReleaseDate?.ToShortDateString()</td>
+                    <td>@(movie.Rate?.ToString("0.0") ?? "Brak ocen")</td>
+                    <td>
+                        <a href="@($"Details?id={movie.Id}")">Details</a> |
+                        <a href="@($"Edit?id={movie.Id}")">Edit</a> |
+                        <a href="@($"Delete?id={movie.Id}")">Delete</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Movie>? movies;
+    private bool sortAscending = true;
+    private string currentSortColumn = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        movies = await DB.Movies.ToListAsync();
+    }
+
+    private void Sort(string column)
+    {
+        if (movies == null) return;
+
+        if (currentSortColumn == column)
+        {
+            sortAscending = !sortAscending;
+        }
+        else
+        {
+            currentSortColumn = column;
+            sortAscending = true;
+        }
+
+        if (column == "Title")
+        {
+            movies = sortAscending ? movies.OrderBy(m => m.Title).ToList() : movies.OrderByDescending(m => m.Title).ToList();
+        }
+        else if (column == "Date")
+        {
+            movies = sortAscending ? movies.OrderBy(m => m.ReleaseDate).ToList() : movies.OrderByDescending(m => m.ReleaseDate).ToList();
+        }
+    }
+}

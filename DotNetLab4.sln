@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNetLab4", "DotNetLab4\DotNetLab4.csproj", "{B7DA3883-4320-4B7C-A142-364FCAA79ADB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Movies", "Movies\Movies.csproj", "{1FC90203-E9A6-40D3-9F3C-0DBA2EA8BDBF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B7DA3883-4320-4B7C-A142-364FCAA79ADB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7DA3883-4320-4B7C-A142-364FCAA79ADB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7DA3883-4320-4B7C-A142-364FCAA79ADB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7DA3883-4320-4B7C-A142-364FCAA79ADB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1FC90203-E9A6-40D3-9F3C-0DBA2EA8BDBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1FC90203-E9A6-40D3-9F3C-0DBA2EA8BDBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1FC90203-E9A6-40D3-9F3C-0DBA2EA8BDBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1FC90203-E9A6-40D3-9F3C-0DBA2EA8BDBF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

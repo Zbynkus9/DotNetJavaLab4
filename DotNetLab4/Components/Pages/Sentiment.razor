@@ -1,0 +1,32 @@
+﻿@page "/sentiment"
+@rendermode InteractiveServer
+@using Microsoft.Extensions.ML
+@inject PredictionEnginePool<ModelInput, ModelOutput> PredictionPool
+
+<h3>Jak się dzisiaj czujesz?</h3>
+
+<textarea class="form-control" @bind="userInput"></textarea>
+
+<button class="btn btn-primary mt-2" @onclick="AnalyzeSentiment">Analyze my sentiment</button>
+
+@if (prediction != null)
+{
+    <div class="alert alert-info mt-3">
+        Twój nastrój to: <strong>@prediction.Prediction</strong><br/>
+        Pewność analizy: <strong>@(Math.Round(prediction.Score.Max() * 100, 2))%</strong>
+    </div>
+}
+
+@code {
+    private string userInput = "";
+    private ModelOutput? prediction;
+
+    private void AnalyzeSentiment()
+    {
+        if (!string.IsNullOrWhiteSpace(userInput))
+        {
+            var input = new ModelInput { Text = userInput }; 
+            prediction = PredictionPool.Predict(input);
+        }
+    }
+}
